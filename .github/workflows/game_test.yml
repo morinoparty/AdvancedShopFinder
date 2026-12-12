@@ -37,6 +37,8 @@ jobs:
         uses: morinoparty/fukurou/versions@v3
         with:
           # 依存プラグイン（QuickShop-Hikari 6.3 など）と揃えて 26.2 以降を確認する
+          # 26.4 は QuickShop-Hikari が削除された spigot().getConfig() を呼んで無効になるため、
+          # 修正（QuickShop-Community/QuickShop-Hikari#2620）を含む 6.3.0.5 以降が出るまで失敗する
           minecraft-version: ${{ inputs.minecraft-versions || '26.2-' }}
           # 26.3 のように Paper がまだ alpha のバージョンも含めて確認する
           paper-channel: ${{ inputs.paper-channel || 'alpha' }}
