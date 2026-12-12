@@ -32,11 +32,13 @@ jobs:
       matrix: ${{ steps.versions.outputs.matrix }}
     steps:
       # versions・setup・ui の 3 つのアクションは同じ fukurou を使う(fukurou docs/usage.md 参照)。
-      # Kotlin ハーネスと入れ子の artifact には fukurou 2.2 以降が必要
+      # v3 の setup は Mesa のソフトウェア描画（lavapipe）を入れるため、GPU の無いランナーでも 26.4 のクライアントが起動できる
       - id: versions
-        uses: morinoparty/fukurou/versions@v2
+        uses: morinoparty/fukurou/versions@v3
         with:
           # 依存プラグイン（QuickShop-Hikari 6.3 など）と揃えて 26.2 以降を確認する
+          # 26.4 は QuickShop-Hikari が削除された spigot().getConfig() を呼んで無効になるため、
+          # 修正（QuickShop-Community/QuickShop-Hikari#2620）を含む 6.3.0.5 以降が出るまで失敗する
           minecraft-version: ${{ inputs.minecraft-versions || '26.2-' }}
           # 26.3 のように Paper がまだ alpha のバージョンも含めて確認する
           paper-channel: ${{ inputs.paper-channel || 'alpha' }}
@@ -102,7 +104,7 @@ jobs:
 
       # Xvfb・xdotool・xmodmap・Mesa/lavapipe を入れ、PortableMC とアセットのキャッシュを戻す。
       - id: fukurou
-        uses: morinoparty/fukurou/setup@v2
+        uses: morinoparty/fukurou/setup@v3
         with:
           minecraft-version: ${{ matrix.minecraft-version }}
 
@@ -172,9 +174,9 @@ jobs:
       # "setting-gui-opens@26.2/shop-finder" のような一覧
       failed-tests: ${{ steps.ui.outputs.failed-tests }}
     steps:
-      # 入れ子の artifact（1 バージョンに複数のサーバー）を読むには fukurou 2.2 以降の ui が要る
+      # 入れ子の artifact（1 バージョンに複数のサーバー）は v3 の ui が展開する
       - id: ui
-        uses: morinoparty/fukurou/ui@v2
+        uses: morinoparty/fukurou/ui@v3
         with:
           title: AdvancedShopFinder ${{ needs.build.outputs.sha }}
           # fork からの PR には secret が渡らずアクセスキーが空になるため、auto ではアップロードを飛ばす

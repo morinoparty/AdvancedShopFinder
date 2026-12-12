@@ -6,7 +6,7 @@ cloudPaper = "2.1.0-SNAPSHOT"
 coroutine = "1.11.0"
 serialization = "1.13.0"
 vault = "1.7.1"
-packetEvents = "2.14.0"
+packetEvents = "2.15.0"
 quickShop = "6.2.0.11"
 arrow = "2.3.0.1"
 koinVersion = "4.2.2"
@@ -17,7 +17,7 @@ ktlint = "14.2.0"
 detekt = "2.0.0-alpha.7"
 kotlin = "2.5.0"
 # fukurou の Kotlin ハーネス（JitPack）。JitPack はタグの最初のビルドを永久にキャッシュするので、正確なタグに固定する
-fukurou = "v2.2.0"
+fukurou = "v3.0.1"
 
 [libraries]
 paper-api = { group = "io.papermc.paper", name = "paper-api", version.ref = "paper" }
