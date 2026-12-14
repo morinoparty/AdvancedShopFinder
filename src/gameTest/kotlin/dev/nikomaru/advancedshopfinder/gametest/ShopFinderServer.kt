@@ -47,7 +47,7 @@ class ShopFinderServer : GameServerExtension() {
 
     companion object {
         const val PACKETEVENTS_URL = "https://cdn.modrinth.com/data/HYKaKraK/versions/p66aDgeL/packetevents-spigot-2.15.0.jar"
-        const val QUICKSHOP_URL = "https://cdn.modrinth.com/data/ijC5dDkD/versions/OxlW1jL5/QuickShop-Hikari-6.3.0.3.jar"
+        const val QUICKSHOP_URL = "https://cdn.modrinth.com/data/ijC5dDkD/versions/VzQRNDFt/QuickShop-Hikari-6.3.0.5.jar"
         const val ESSENTIALS_URL = "https://cdn.modrinth.com/data/hXiIvTyT/versions/nY6VN1XH/EssentialsX-2.22.0.jar"
 
         /** コマンドの処理中に例外が出たときのログ（cloud の "Exception executing command handler" など）。 */
