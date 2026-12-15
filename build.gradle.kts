@@ -26,13 +26,14 @@ repositories {
     }
     // Maven Central の Google Cloud Storage ミラー (settings.gradle.kts 参照)。429 を避けるため先に見る
     maven("https://maven-central.storage-download.googleapis.com/maven2/")
-    mavenCentral()
     maven("https://repo.papermc.io/repository/maven-public/")
     maven("https://central.sonatype.com/repository/maven-snapshots/")
     maven("https://jitpack.io")
     maven("https://plugins.gradle.org/m2/")
     maven("https://repo.codemc.io/repository/maven-public/")
     maven("https://repo.dmulloy2.net/repository/public/")
+    // ミラーに未反映のものだけ Maven Central に問い合わせる。先に問い合わせると、ほかのリポジトリにある依存でも 429 で止まることがある
+    mavenCentral()
 }
 
 dependencies {
