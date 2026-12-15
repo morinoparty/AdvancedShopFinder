@@ -1,6 +1,7 @@
 import com.mojang.brigadier.LiteralMessage
 import com.mojang.brigadier.exceptions.SimpleCommandExceptionType
 import io.papermc.paper.command.brigadier.CommandSourceStack
+import net.kyori.adventure.text.ComponentLike
 import org.bukkit.Bukkit
 import org.bukkit.Location
 import org.bukkit.command.CommandSender
@@ -33,6 +34,16 @@ class CommandSenderMapper : SenderMapper<CommandSourceStack, CommandSender> {
             override fun withLocation(p0: Location): CommandSourceStack = sender as CommandSourceStack
 
             override fun withExecutor(p0: Entity): CommandSourceStack = sender as CommandSourceStack
+
+            // Paper 26.4 で CommandSourceStack に追加された返信用のメソッド。送信者へそのまま送る
+            override fun sendReply(p0: ComponentLike) = sender.sendMessage(p0)
+
+            override fun sendSuccess(
+                p0: ComponentLike,
+                p1: Boolean,
+            ) = sender.sendMessage(p0)
+
+            override fun sendFailure(p0: ComponentLike) = sender.sendMessage(p0)
         }
     }
 
