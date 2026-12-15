@@ -8,6 +8,8 @@ plugins {
 
 buildscript {
     repositories {
+        // Maven Central の Google Cloud Storage ミラーを先に見る (CI で Maven Central が 429 を返すことがあるため)
+        maven("https://maven-central.storage-download.googleapis.com/maven2/")
         mavenCentral()
     }
 
@@ -17,8 +19,9 @@ buildscript {
 }
 
 repositories {
+    // Maven Central の Google Cloud Storage ミラーを先に見る (CI で Maven Central が 429 を返すことがあるため)
+    maven("https://maven-central.storage-download.googleapis.com/maven2/")
     mavenCentral()
-
 }
 
 dependencies {
