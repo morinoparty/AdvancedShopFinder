@@ -5,8 +5,6 @@ import { appName, gitConfig, modrinthUrl } from "./shared";
 
 export function baseOptions(locale: Locale): BaseLayoutProps {
     return {
-        // サイドバーに言語の切り替えを表示する
-        i18n: true,
         nav: {
             title: <span className="text-lg font-bold">{appName}</span>,
             url: localeRoot(locale),
