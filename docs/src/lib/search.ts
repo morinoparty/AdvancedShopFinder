@@ -1,26 +1,11 @@
-import { staticClient } from "fumadocs-core/search/client/orama-static";
+import { useStaticSearch } from "fumadocs-core/search/client";
+import { useState } from "react";
 
-import { i18n, type Locale } from "./i18n";
+import type { Locale } from "./i18n";
 import { searchIndexUrl } from "./shared";
 
 // 検索語としては意味を持たず、ほぼすべての文に一致してしまう日本語の助詞
 const particles = new Set(["の", "を", "に", "は", "が", "で", "と", "も", "へ", "や"]);
-
-// インデックスは URL ごとにキャッシュされるため、条件の違うクライアントを並べても読み込みは 1 回で済む
-// 言語ごとに、上から順に試し、最初に見つかった結果を使う
-const clients = Object.fromEntries(
-    i18n.languages.map((locale) => [
-        locale,
-        [
-            // すべての語を含むもの
-            staticClient({ from: searchIndexUrl, locale, search: { threshold: 0 } }),
-            // いずれかの語を含むもの (「ページを追加したい」のような文での検索)
-            staticClient({ from: searchIndexUrl, locale }),
-            // 1 文字違いまで許すもの (basepath → BASE_PATH)。短い日本語の語では無関係な語にも一致するため、最後に試す
-            staticClient({ from: searchIndexUrl, locale, search: { threshold: 0, tolerance: 1 } }),
-        ],
-    ]),
-) as Record<Locale, ReturnType<typeof staticClient>[]>;
 
 /**
  * 日本語の検索語から助詞を取り除き、空白区切りにする (開発サーバーの起動 → 開発サーバー 起動)
@@ -37,12 +22,35 @@ export function toKeywords(query: string, locale: Locale): string {
     return keywords || query;
 }
 
-/** 表示中の言語のページを、厳しい条件から順に検索し、最初に見つかった結果を返す */
-export async function searchDocs(query: string, locale: Locale) {
-    const keywords = toKeywords(query, locale);
-    for (const client of clients[locale]) {
-        const results = await client.search(keywords);
-        if (results.length > 0) return results;
-    }
-    return [];
+/**
+ * 表示中の言語のページを対象に、条件の違う検索を並べ、厳しい条件から順に、最初に見つかった結果を返す
+ *
+ * インデックスは URL ごとにキャッシュされるため、検索を並べても読み込みは 1 回で済む
+ */
+export function useDocsSearch(locale: Locale) {
+    // 入力欄には助詞を含む入力をそのまま表示し、検索には助詞を除いた語を渡す
+    const [search, setSearch] = useState("");
+    const stages = [
+        // すべての語を含むもの
+        useStaticSearch({ from: searchIndexUrl, locale, search: { threshold: 0 } }),
+        // いずれかの語を含むもの (「ページを追加したい」のような文での検索)
+        useStaticSearch({ from: searchIndexUrl, locale }),
+        // 1 文字違いまで許すもの (basepath → BASE_PATH)。短い日本語の語では無関係な語にも一致するため、最後に試す
+        useStaticSearch({ from: searchIndexUrl, locale, search: { threshold: 0, tolerance: 1 } }),
+    ];
+    const isLoading = stages.some((stage) => stage.isLoading);
+    const found = stages.find((stage) => stage.data?.items.length);
+
+    return {
+        search,
+        onSearchChange: (value: string) => {
+            setSearch(value);
+            const keywords = toKeywords(value, locale);
+            for (const stage of stages) stage.onSearchChange(keywords);
+        },
+        isLoading,
+        // 「見つかりませんでした」は、すべての検索が終わってから表示する
+        data: (found ?? (isLoading ? undefined : stages[0]))?.data,
+        error: stages.find((stage) => stage.error)?.error,
+    };
 }
