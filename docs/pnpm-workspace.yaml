@@ -5,14 +5,15 @@ onlyBuiltDependencies:
     - "@parcel/watcher"
     - esbuild
 
-# Vite+ のバージョンはここで一元管理する
+# Vite+ のバージョンはここで一元管理する。2 つの版は必ず対応する組にする
+# Dependabot は npm: のエイリアスを更新しないため、コアは通常の依存として書き、vite は link: でコアを指す
 catalog:
-    vite: npm:@voidzero-dev/vite-plus-core@8.4.4001
+    "@voidzero-dev/vite-plus-core": 8.4.4001
     vite-plus: 1.11.1
 
 overrides:
     # 依存が参照する vite も Vite+ のコアに揃え、vite が二重に入らないようにする
-    vite@*: "catalog:"
+    vite@*: "link:node_modules/@voidzero-dev/vite-plus-core"
     # fumadocs-ui が使う版を package.json の版に揃える
     # 2 つの版が入ると、アイコンの SVG がプリレンダーとブラウザで食い違い、ハイドレーションに失敗する
     lucide-react: "$lucide-react"
@@ -29,7 +30,7 @@ peerDependencyRules:
 minimumReleaseAge: 4320
 
 # 公開直後の Vite+ を入れられるよう、pnpm の公開待ち期間から除外する
-# catalog の版を上げるときは、ここの版番号も合わせて更新する
+# 公開から 3 日たっていない版へ手動で上げるときだけ、ここの版番号も合わせて更新する (Dependabot の更新では不要)
 minimumReleaseAgeExclude:
     - "@voidzero-dev/vite-plus-core@8.4.4001"
     - "@voidzero-dev/vite-plus-darwin-arm64@1.11.1"
