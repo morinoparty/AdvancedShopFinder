@@ -13,8 +13,8 @@ updates:
     directory: "/"
     schedule:
       interval: "weekly"
-  # docs/ (pnpm)。vite / vite-plus は docs/pnpm-workspace.yaml の catalog で管理している
-  # 更新時は同じファイルの minimumReleaseAgeExclude の版番号も合わせて更新すること
+  # docs/ (pnpm)。vite-plus と @voidzero-dev/vite-plus-core は docs/pnpm-workspace.yaml の catalog で管理している
+  # 2 つの版は対応する組でしか動かないため、vite-plus グループで必ず一緒に更新する
   - package-ecosystem: "npm"
     directory: "/docs"
     schedule:
@@ -28,5 +28,5 @@ updates:
           - "fumadocs-*"
       vite-plus:
         patterns:
-          - "vite"
           - "vite-plus"
+          - "@voidzero-dev/*"
