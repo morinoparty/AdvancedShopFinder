@@ -16,7 +16,7 @@ class ItemSearcher : Searcher<Array<Material>> {
     val translateManager: TranslateManager by inject()
     val config: ConfigData by inject()
 
-    override fun search(query: Array<Material>): Either<ShopSearchError, List<Shop>> {
+    override fun search(query: Array<Material>): Either<ShopSearchError, List<Shop<*, *>>> {
         val shop =
             quickShopAPI.shopManager.allShops.filter {
                 query.contains(it.item.type)

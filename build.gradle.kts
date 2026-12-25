@@ -49,7 +49,6 @@ dependencies {
 
     compileOnly(libs.packetevents.spigot)
 
-    compileOnly(libs.quickshop.bukkit)
     compileOnly(libs.quickshop.api)
 
     implementation(libs.bundles.arrow)
@@ -111,7 +110,7 @@ tasks {
         minecraftVersion("26.3")
         downloadPlugins {
             modrinth("quickshop-hikari", "6.3.0.5")
-            modrinth("packetevents", "2.15.0+spigot")
+            modrinth("packetevents", "2.15.1+spigot")
             url("https://cdn.modrinth.com/data/hXiIvTyT/versions/nY6VN1XH/EssentialsX-2.22.0.jar")
             github("Milkbowl", "Vault", "1.7.3", "Vault.jar")
         }

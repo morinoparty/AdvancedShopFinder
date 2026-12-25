@@ -14,7 +14,7 @@ import org.koin.core.component.inject
 class EnchantBookSearcher : Searcher<Enchantment> {
     val quickShopAPI: QuickShopAPI by inject()
 
-    override fun search(query: Enchantment): Either<ShopSearchError, List<Shop>> {
+    override fun search(query: Enchantment): Either<ShopSearchError, List<Shop<*, *>>> {
         val shop =
             quickShopAPI.shopManager.allShops.filter {
                 it.item.type == Material.ENCHANTED_BOOK &&

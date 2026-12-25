@@ -16,7 +16,7 @@ import java.util.UUID
  */
 object OwnerBalance : KoinComponent {
     /** オーナーごとの所持金。取得できなかったオーナーは含めない。 */
-    suspend fun fetch(shops: List<Shop>): Map<UUID, Double> {
+    suspend fun fetch(shops: List<Shop<*, *>>): Map<UUID, Double> {
         val owners = shops.mapNotNull { it.owner.uniqueId }.toSet()
         if (owners.isEmpty()) return emptyMap()
         val economy = economyOrNull() ?: return emptyMap()
