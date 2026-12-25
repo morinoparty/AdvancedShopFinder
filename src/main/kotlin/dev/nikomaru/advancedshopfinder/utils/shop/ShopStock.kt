@@ -73,13 +73,13 @@ sealed interface ShopStock {
          */
         suspend fun resolve(
             plugin: Plugin,
-            shops: List<Shop>,
+            shops: List<Shop<*, *>>,
             buying: Boolean,
-        ): Map<Shop, ShopStock> {
+        ): Map<Shop<*, *>, ShopStock> {
             val unloaded =
                 withContext(Dispatchers.minecraft) {
                     shops.filter { shop ->
-                        val location = shop.location
+                        val location = shop.bukkitLocation()
                         !shop.isUnlimited && location.isWorldLoaded && !location.isChunkLoaded
                     }
                 }
@@ -97,10 +97,10 @@ sealed interface ShopStock {
         }
 
         /** ショップのあるチャンクを重複なく非同期で読み込む。読み込めなかったチャンクは含めない。 */
-        private suspend fun loadChunks(shops: List<Shop>): List<Chunk> =
+        private suspend fun loadChunks(shops: List<Shop<*, *>>): List<Chunk> =
             coroutineScope {
                 shops
-                    .map { it.location }
+                    .map { it.bukkitLocation() }
                     .distinctBy { Triple(it.world.uid, it.blockX shr 4, it.blockZ shr 4) }
                     .map { location ->
                         async {
@@ -117,12 +117,12 @@ sealed interface ShopStock {
          * （Dispatchers.minecraft はメインスレッドから呼ばれた場合はその場で実行するので、切り替えの待ちは無い）
          */
         private suspend fun count(
-            shop: Shop,
+            shop: Shop<*, *>,
             buying: Boolean,
             balances: Map<UUID, Double>,
         ): ShopStock =
             withContext(Dispatchers.minecraft) {
-                val location = shop.location
+                val location = shop.bukkitLocation()
                 when {
                     shop.isUnlimited -> Unlimited
                     !location.isWorldLoaded || !location.isChunkLoaded -> Unknown

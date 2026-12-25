@@ -17,7 +17,7 @@ class FuzzySearcher : Searcher<Pair<String, Locale>> {
     val translateManager: TranslateManager by inject()
     val config: ConfigData by inject()
 
-    override fun search(query: Pair<String, Locale>): Either<ShopSearchError, List<Shop>> {
+    override fun search(query: Pair<String, Locale>): Either<ShopSearchError, List<Shop<*, *>>> {
         val keys =
             translateManager
                 .getTranslateMap(query.second)

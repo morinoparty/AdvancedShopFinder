@@ -77,7 +77,7 @@ object ShopSearchCommand : KoinComponent {
         sender.sendMessage(message)
     }
 
-    suspend fun processShops(shop: List<Shop>, sender: CommandSender, message: Component, sum: Int, options: FindOption, buying: Boolean): Pair<Component, Int> {
+    suspend fun processShops(shop: List<Shop<*, *>>, sender: CommandSender, message: Component, sum: Int, options: FindOption, buying: Boolean): Pair<Component, Int> {
         val limit = if (buying) options.limitAmountOption.buyFindLimit else options.limitAmountOption.sellFindLimit
         // 件数上限が 0 の種類は 1 件も表示しないので、チャンクの読み込みや在庫の計算もしない
         if (limit == 0) return Pair(message, sum)
@@ -123,7 +123,7 @@ object ShopSearchCommand : KoinComponent {
                 // 別のワールドのショップは光らせない（同じ座標で今いるワールドに表示されてしまう）
                 filteredShops
                     .filter { shop -> getPlayerDistance(sender.location, shop)?.let { it < lightningDistance } == true }
-                    .forEach { luminescenceDisplay.addShop(it.location) }
+                    .forEach { luminescenceDisplay.addShop(it.bukkitLocation()) }
                 async(Dispatchers.async) {
                     repeat(lightningCount) {
                         luminescenceDisplay.display()
@@ -138,7 +138,7 @@ object ShopSearchCommand : KoinComponent {
         return Pair(newMessage, newSum)
     }
 
-    private fun sendShopInfo(sender: CommandSender, shopChest: Shop, stock: ShopStock): Component {
+    private fun sendShopInfo(sender: CommandSender, shopChest: Shop<*, *>, stock: ShopStock): Component {
         val nearPlace = getNearPlace(shopChest)
         val nearTownDistance = nearPlace?.let { getPlaceDistance(it, shopChest) }
         val playerLocation = if (sender is Player) sender.location else Location(Bukkit.getWorld("world"), 0.0, 0.0, 0.0)
@@ -166,7 +166,7 @@ object ShopSearchCommand : KoinComponent {
     private fun sortComparator(
         sortType: SortType,
         playerLocation: Location,
-    ): Comparator<Shop> =
+    ): Comparator<Shop<*, *>> =
         when (sortType) {
             SortType.ASC_PRICE_PER_STACK -> compareBy { it.price }
             SortType.DESC_PRICE_PER_STACK -> compareByDescending { it.price }
@@ -180,16 +180,16 @@ object ShopSearchCommand : KoinComponent {
             SortType.DESC_DISTANCE_NEAREST -> compareBy(nullsLast(reverseOrder())) { getNearestPlaceDistance(it) }
         }
 
-    private fun getNearestPlaceDistance(shopChest: Shop): Double? = getNearPlace(shopChest)?.let { getPlaceDistance(it, shopChest) }
+    private fun getNearestPlaceDistance(shopChest: Shop<*, *>): Double? = getNearPlace(shopChest)?.let { getPlaceDistance(it, shopChest) }
 
-    private fun getTags(shopChest: Shop, count: String, distance: Int?, nearPlace: PlaceData?, nearTownDistance: Double?): Array<TagResolver.Single> {
+    private fun getTags(shopChest: Shop<*, *>, count: String, distance: Int?, nearPlace: PlaceData?, nearTownDistance: Double?): Array<TagResolver.Single> {
         val mm = MiniMessage.miniMessage()
 
         val tags = mutableListOf(Placeholder.component("player-name", if (shopChest.isUnlimited) {
             Component.text("アドミンショップ")
         } else {
             Component.text(Bukkit.getOfflinePlayer(shopChest.owner.uniqueId!!).name.toString())
-        }), Placeholder.component("price", Component.text(shopChest.price.toString())), Placeholder.component("shop-stacking-amount", Component.text(shopChest.shopStackingAmount.toString())), Placeholder.component("count", Component.text(count)), Placeholder.component("world", Component.text(shopChest.location.world.name)), Placeholder.component("x", Component.text(shopChest.location.blockX.toString())), Placeholder.component("y", Component.text(shopChest.location.blockY.toString())), Placeholder.component("z", Component.text(shopChest.location.blockZ.toString())), Placeholder.component("distance", Component.text(distance?.toString() ?: "-")), Placeholder.component("shop-type", mm.deserialize(if (shopChest.isBuying) "<color:red>買取" else "<color:green>販売")))
+        }), Placeholder.component("price", Component.text(shopChest.price.toString())), Placeholder.component("shop-stacking-amount", Component.text(shopChest.shopStackingAmount.toString())), Placeholder.component("count", Component.text(count)), Placeholder.component("world", Component.text(shopChest.bukkitLocation().world.name)), Placeholder.component("x", Component.text(shopChest.bukkitLocation().blockX.toString())), Placeholder.component("y", Component.text(shopChest.bukkitLocation().blockY.toString())), Placeholder.component("z", Component.text(shopChest.bukkitLocation().blockZ.toString())), Placeholder.component("distance", Component.text(distance?.toString() ?: "-")), Placeholder.component("shop-type", mm.deserialize(if (shopChest.isBuying) "<color:red>買取" else "<color:green>販売")))
 
         // 最寄りの拠点はショップと同じワールドに拠点がある場合のみ差し込む
         if (nearPlace != null && nearTownDistance != null) {
@@ -213,16 +213,16 @@ object ShopSearchCommand : KoinComponent {
         }
 
     /** プレイヤーからショップまでの水平距離。ショップが別のワールド（ディメンション）にある場合は null。 */
-    private fun getPlayerDistance(playerLocation: Location, shopChest: Shop): Int? {
-        if (playerLocation.world != shopChest.location.world) return null
-        return hypot(playerLocation.x - shopChest.location.x, playerLocation.z - shopChest.location.z).toInt()
+    private fun getPlayerDistance(playerLocation: Location, shopChest: Shop<*, *>): Int? {
+        if (playerLocation.world != shopChest.bukkitLocation().world) return null
+        return hypot(playerLocation.x - shopChest.bukkitLocation().x, playerLocation.z - shopChest.bukkitLocation().z).toInt()
     }
 
     /** ショップと同じワールドにある拠点のうち、最も近いものを返す。該当する拠点が無ければ null。 */
-    private fun getNearPlace(shopChest: Shop): PlaceData? = get<ConfigData>().placeData.filter {
-        it.world == shopChest.location.world.name
+    private fun getNearPlace(shopChest: Shop<*, *>): PlaceData? = get<ConfigData>().placeData.filter {
+        it.world == shopChest.bukkitLocation().world.name
     }.minByOrNull { getPlaceDistance(it, shopChest) }
 
-    private fun getPlaceDistance(place: PlaceData, shopChest: Shop) =
-        hypot(place.x.toDouble() - shopChest.location.blockX, place.z.toDouble() - shopChest.location.blockZ)
+    private fun getPlaceDistance(place: PlaceData, shopChest: Shop<*, *>) =
+        hypot(place.x.toDouble() - shopChest.bukkitLocation().blockX, place.z.toDouble() - shopChest.bukkitLocation().blockZ)
 }

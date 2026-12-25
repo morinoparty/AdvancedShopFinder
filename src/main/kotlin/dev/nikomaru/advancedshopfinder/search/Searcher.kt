@@ -6,5 +6,5 @@ import dev.nikomaru.advancedshopfinder.search.error.ShopSearchError
 import org.koin.core.component.KoinComponent
 
 interface Searcher<T> : KoinComponent {
-    fun search(query: T): Either<ShopSearchError, List<Shop>>
+    fun search(query: T): Either<ShopSearchError, List<Shop<*, *>>>
 }

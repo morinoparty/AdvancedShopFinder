@@ -65,7 +65,7 @@ object TraceCommand : KoinComponent {
             sender.sendRichMessage("<red>ショップが見つかりません。削除された可能性があります。")
             return
         }
-        val target = shop.location.toBlockLocation()
+        val target = shop.bukkitLocation().toBlockLocation()
         if (target.world != sender.world) {
             sender.sendRichMessage("<red>ショップは別のワールド（${target.world.name}）にあります。")
             return
@@ -80,7 +80,7 @@ object TraceCommand : KoinComponent {
         job.invokeOnCompletion { guides.remove(sender.uniqueId, job) }
     }
 
-    private fun findShop(shopId: Long): Shop? =
+    private fun findShop(shopId: Long): Shop<*, *>? =
         quickShop.shopManager.getShop(shopId)
             ?: quickShop.shopManager.allShops.firstOrNull { it.shopId == shopId }
 
